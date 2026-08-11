@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>오늘 뭐 먹지?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap');
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Noto Sans KR', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    background: #F3ECD8;
+  }
+  .page { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
+  .header { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 16px; }
+  .title { font-family: 'Noto Serif KR', serif; font-size: 22px; font-weight: 700; color: #3D2F1F; margin: 0; }
+  .subtitle { font-size: 12px; color: #9A8C6E; margin: 4px 0 0; }
+  .picks-bar { background: #FBF7EC; border: 1px solid #E4DAC2; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; display: none; }
+  .picks-bar.show { display: block; }
+  .picks-bar-top { display: flex; justify-content: space-between; align-items: center; }
+  .picks-label { font-size: 11px; color: #9A8C6E; font-weight: 500; }
+  .copy-btn { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #3D2F1F; background: #F3ECD8; padding: 5px 10px; border-radius: 20px; font-weight: 500; border: none; cursor: pointer; }
+  .picks-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { display: inline-flex; align-items: center; background: #F3ECD8; color: #3D2F1F; font-size: 12px; padding: 4px 8px; border-radius: 20px; }
+  .chip .x { margin-left: 6px; cursor: pointer; }
+  .tab-row { display: flex; gap: 18px; overflow-x: auto; border-bottom: 1px solid #E4DAC2; margin-bottom: 16px; padding-bottom: 2px; }
+  .tab-row::-webkit-scrollbar { display: none; }
+  .tab { font-size: 14px; padding: 6px 2px; white-space: nowrap; background: none; border: none; border-bottom: 2px solid transparent; color: #9A8C6E; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+  .tab.active { color: #3D2F1F; font-weight: 700; border-bottom: 2px solid #3D2F1F; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .card { position: relative; background: #FBF7EC; border-radius: 12px; overflow: hidden; border: 1px solid #E4DAC2; transition: transform 0.15s ease; }
+  .card:hover { transform: translateY(-2px); }
+  .card.picked { border: 2px solid var(--ink); }
+  .stamp { position: absolute; top: 10px; right: -4px; font-size: 10px; font-weight: 700; border: 1.5px solid var(--ink); color: var(--ink); border-radius: 4px; padding: 2px 6px; transform: rotate(-8deg); background: #FBF7EC; letter-spacing: 0.5px; z-index: 2; display: none; }
+  .card.picked .stamp { display: block; }
+  .card-image { width: 100%; height: 120px; object-fit: cover; display: block; }
+  .card-image-placeholder { width: 100%; height: 70px; background: #F3ECD8; display: flex; align-items: center; justify-content: center; color: #C9BC9C; }
+  .card-inner { padding: 12px 14px 14px; }
+  .cat-tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; display: inline-block; }
+  .card-name { font-family: 'Noto Serif KR', serif; font-size: 16px; font-weight: 700; color: #3D2F1F; margin: 8px 0 6px; }
+  .expand-btn { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: #8C7A57; background: none; border: none; padding: 4px 0; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+  .detail { background: #F3ECD8; border-radius: 8px; padding: 8px 10px; margin: 8px 0; display: none; }
+  .detail.open { display: block; }
+  .detail-label { font-size: 10.5px; font-weight: 700; color: #8C7A57; margin: 6px 0 3px; }
+  .detail ul, .detail ol { margin: 0 0 4px; padding-left: 16px; }
+  .detail li { font-size: 12px; color: #3D2F1F; line-height: 1.6; }
+  .pick-btn { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; color: #FBF7EC; font-size: 12px; font-weight: 500; padding: 8px 0; border-radius: 8px; margin-top: 10px; border: none; cursor: pointer; background: #3D2F1F; }
+  .pick-btn.picked { background: var(--ink); }
+  svg { flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3D2F1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-8a4 4 0 0 0-4-4H7"/><path d="M7 9V5a2 2 0 0 1 2-2h.5"/><circle cx="12" cy="4" r="2"/><path d="M5 21V11a2 2 0 0 1 2-2h1"/></svg>
+    <div>
+      <h1 class="title">오늘 뭐 먹지?</h1>
+      <p class="subtitle">우리집 저녁 메뉴판</p>
+    </div>
+  </div>
+
+  <div class="picks-bar" id="picksBar">
+    <div class="picks-bar-top">
+      <span class="picks-label">오늘의 후보</span>
+      <button class="copy-btn" id="copyBtn">복사해서 카톡으로 보내기</button>
+    </div>
+    <div class="picks-chips" id="picksChips"></div>
+  </div>
+
+  <div class="tab-row" id="tabRow"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+  var CATS = {
+    "한식": { ink: "#1F6B52", tint: "#DCEEE4" },
+    "양식": { ink: "#B9791A", tint: "#F5E7C9" },
+    "라면": { ink: "#3B4E8C", tint: "#E1E6F5" },
+    "외식-배달": { ink: "#8C3B54", tint: "#F3DEE5" },
+    "외식-외출": { ink: "#5A4A8C", tint: "#E7E2F5" }
+  };
+
+  function menu(id, name, category) {
+    return { id: id, name: name, category: category, photo: "", ingredients: [], steps: [] };
+  }
+
+  var MENUS = [
+    menu("m1", "미역국", "한식"),
+    menu("m2", "김치볶음밥(스팸)", "한식"),
+    menu("m3", "김치볶음밥(참치)", "한식"),
+    menu("m4", "김치찌개(참치)", "한식"),
+    menu("m5", "김치찌개(스팸)", "한식"),
+    menu("m6", "된장찌개", "한식"),
+    menu("m7", "부대찌개", "한식"),
+    menu("m8", "순두부찌개", "한식"),
+    menu("m9", "떡갈비", "한식"),
+    menu("m10", "쏘야", "한식"),
+
+    menu("m11", "크림파스타", "양식"),
+    menu("m12", "토마토파스타", "양식"),
+    menu("m13", "냉동돈까스", "양식"),
+
+    menu("m14", "신라면", "라면"),
+    menu("m15", "진라면", "라면"),
+    menu("m16", "너구리", "라면"),
+    menu("m17", "짜르르", "라면"),
+    menu("m18", "배홍동", "라면"),
+    menu("m19", "신라면투움바", "라면"),
+
+    menu("m20", "엽떡(New)", "외식-배달"),
+    menu("m21", "엽떡로제(New)", "외식-배달"),
+    menu("m22", "엽떡마라로제(New)", "외식-배달"),
+    menu("m23", "엽떡(냉동)", "외식-배달"),
+    menu("m24", "명랑떡볶이핫도그", "외식-배달"),
+    menu("m25", "맥모닝", "외식-배달"),
+    menu("m26", "맥도날드", "외식-배달"),
+    menu("m27", "피자", "외식-배달"),
+    menu("m28", "교촌치킨", "외식-배달"),
+    menu("m29", "황올치킨", "외식-배달"),
+    menu("m30", "크크크크랑이반반", "외식-배달"),
+    menu("m31", "처갓집수프림", "외식-배달"),
+    menu("m32", "고추바사삭", "외식-배달"),
+    menu("m33", "마라탕", "외식-배달"),
+    menu("m34", "마라샹궈", "외식-배달"),
+
+    menu("m35", "맥도날드", "외식-외출"),
+    menu("m36", "선비칼국수", "외식-외출"),
+    menu("m37", "고기집", "외식-외출")
+  ];
+
+  var picks = [];
+  var expanded = {};
+  var filter = "전체";
+
+  var chevronDown = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>';
+  var chevronUp = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>';
+  var plusIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+  var checkIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+  var xIcon = '<svg class="x" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  var noImageIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 2l20 20"/><path d="M10.41 10.41a2 2 0 1 1-2.83-2.83"/><path d="M13.5 13.5L21 21"/><path d="M21 15V6a2 2 0 0 0-2-2H9"/><path d="M3 8v11a2 2 0 0 0 2 2h11"/></svg>';
+
+  function renderTabs() {
+    var tabRow = document.getElementById("tabRow");
+    var cats = ["전체", "한식", "양식", "라면", "외식-배달", "외식-외출"];
+    tabRow.innerHTML = cats.map(function(cat) {
+      var cls = cat === filter ? "tab active" : "tab";
+      return '<button class="' + cls + '" data-cat="' + cat + '">' + cat + '</button>';
+    }).join("");
+    Array.prototype.forEach.call(tabRow.querySelectorAll(".tab"), function(btn) {
+      btn.addEventListener("click", function() {
+        filter = btn.getAttribute("data-cat");
+        renderTabs();
+        renderGrid();
+      });
+    });
+  }
+
+  function renderPicks() {
+    var bar = document.getElementById("picksBar");
+    var chips = document.getElementById("picksChips");
+    var pickedMenus = MENUS.filter(function(m) { return picks.indexOf(m.id) !== -1; });
+    if (pickedMenus.length === 0) {
+      bar.classList.remove("show");
+      return;
+    }
+    bar.classList.add("show");
+    chips.innerHTML = pickedMenus.map(function(m) {
+      return '<span class="chip">' + m.name + xIcon.replace('class="x"', 'class="x" data-id="' + m.id + '"') + '</span>';
+    }).join("");
+    Array.prototype.forEach.call(chips.querySelectorAll(".x"), function(el) {
+      el.addEventListener("click", function() {
+        togglePick(el.getAttribute("data-id"));
+      });
+    });
+  }
+
+  function togglePick(id) {
+    var idx = picks.indexOf(id);
+    if (idx === -1) picks.push(id); else picks.splice(idx, 1);
+    renderPicks();
+    renderGrid();
+  }
+
+  function toggleExpand(id) {
+    expanded[id] = !expanded[id];
+    renderGrid();
+  }
+
+  function renderGrid() {
+    var grid = document.getElementById("grid");
+    var list = filter === "전체" ? MENUS : MENUS.filter(function(m) { return m.category === filter; });
+    if (list.length === 0) {
+      grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#9A8C6E;font-size:13px;padding:40px 0;">아직 등록된 메뉴가 없어요. 클로드한테 메뉴를 추가해달라고 말해보세요.</p>';
+      return;
+    }
+    grid.innerHTML = list.map(function(menu) {
+      var cs = CATS[menu.category];
+      var isPicked = picks.indexOf(menu.id) !== -1;
+      var isOpen = expanded[menu.id];
+      var imageHtml = menu.photo
+        ? '<img class="card-image" src="' + menu.photo + '" alt="' + menu.name + '" />'
+        : '<div class="card-image-placeholder">' + noImageIcon + '</div>';
+      var hasDetail = menu.ingredients.length > 0 || menu.steps.length > 0;
+      var detailHtml = "";
+      var expandHtml = "";
+      if (hasDetail) {
+        expandHtml = '<button class="expand-btn" data-expand="' + menu.id + '">재료 · 레시피 ' + (isOpen ? chevronUp : chevronDown) + '</button>';
+        if (isOpen) {
+          detailHtml = '<div class="detail open">' +
+              '<p class="detail-label">재료</p><ul>' + menu.ingredients.map(function(i) { return '<li>' + i + '</li>'; }).join("") + '</ul>' +
+              '<p class="detail-label">만드는 순서</p><ol>' + menu.steps.map(function(s) { return '<li>' + s + '</li>'; }).join("") + '</ol>' +
+            '</div>';
+        }
+      } else {
+        expandHtml = '<p style="font-size:11px;color:#C9BC9C;margin:4px 0;">레시피 준비 중</p>';
+      }
+      return (
+        '<div class="card' + (isPicked ? ' picked' : '') + '" style="--ink:' + cs.ink + '" data-id="' + menu.id + '">' +
+          '<div class="stamp">오늘 후보</div>' +
+          imageHtml +
+          '<div class="card-inner">' +
+            '<span class="cat-tag" style="background:' + cs.tint + ';color:' + cs.ink + '">' + menu.category + '</span>' +
+            '<h3 class="card-name">' + menu.name + '</h3>' +
+            expandHtml +
+            detailHtml +
+            '<button class="pick-btn' + (isPicked ? ' picked' : '') + '" data-pick="' + menu.id + '">' + (isPicked ? checkIcon + ' 선택됨' : plusIcon + ' 후보로') + '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    Array.prototype.forEach.call(grid.querySelectorAll("[data-expand]"), function(btn) {
+      btn.addEventListener("click", function() { toggleExpand(btn.getAttribute("data-expand")); });
+    });
+    Array.prototype.forEach.call(grid.querySelectorAll("[data-pick]"), function(btn) {
+      btn.addEventListener("click", function() { togglePick(btn.getAttribute("data-pick")); });
+    });
+  }
+
+  document.getElementById("copyBtn").addEventListener("click", function() {
+    var pickedMenus = MENUS.filter(function(m) { return picks.indexOf(m.id) !== -1; });
+    var text = "오늘 저녁 후보\n" + pickedMenus.map(function(m) { return "- " + m.name; }).join("\n");
+    var btn = document.getElementById("copyBtn");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        btn.textContent = "복사됨!";
+        setTimeout(function() { btn.textContent = "복사해서 카톡으로 보내기"; }, 2000);
+      });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      btn.textContent = "복사됨!";
+      setTimeout(function() { btn.textContent = "복사해서 카톡으로 보내기"; }, 2000);
+    }
+  });
+
+  renderTabs();
+  renderGrid();
+  renderPicks();
+</script>
+</body>
+</html>
